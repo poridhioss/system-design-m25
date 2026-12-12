@@ -20,16 +20,30 @@ async function api(method, urlPath, body) {
   return answer;
 }
 
-// Start a new upload on the server.
+// The upload id is saved next to the file, so a second run can find it again.
+const savedFile = (file) => `${file}.upload.json`;
+
+// Continue the earlier upload of this file if there is one; otherwise start a new one.
 async function getUpload(file, size) {
+  if (fs.existsSync(savedFile(file))) {
+    const saved = JSON.parse(fs.readFileSync(savedFile(file), "utf8"));
+    if (saved.size === size) {
+      console.log(`resuming upload ${saved.uploadId}`);
+      return saved.uploadId;
+    }
+  }
   const created = await api("POST", "/uploads", { filename: path.basename(file), size });
+  fs.writeFileSync(savedFile(file), JSON.stringify({ uploadId: created.uploadId, size }));
   console.log(`started upload ${created.uploadId}: ${created.totalChunks} chunks of 5 MiB`);
   return created.uploadId;
 }
 
-// Which chunks to send: all of them, every time.
+// Which chunks to send: only the ones the server doesn't have yet.
 function chunksToSend(upload) {
-  return [...Array(upload.totalChunks).keys()]; // [0, 1, 2, ..., totalChunks - 1]
+  if (upload.received.length > 0) {
+    console.log(`the server already has ${upload.received.length} of ${upload.totalChunks} chunks`);
+  }
+  return upload.missing;
 }
 
 async function main() {
@@ -63,6 +77,7 @@ async function main() {
   fs.closeSync(fd);
 
   const done = await api("POST", `/uploads/${uploadId}/complete`);
+  fs.rmSync(savedFile(file)); // finished: the next run of this file is a new upload
   const seconds = (Date.now() - startedAt) / 1000;
   const mb = bytesSent / 1e6;
   console.log(`upload complete: video ${done.videoId} is ${done.status}`);
