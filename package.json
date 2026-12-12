@@ -1,0 +1,10 @@
+{
+  "name": "minitube",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1179.0",
+    "amqplib": "2.4.2",
+    "express": "5.1.0"
+  }
+}

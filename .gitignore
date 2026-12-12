@@ -1,1 +1,3 @@
 node_modules/
+samples/*.mp4
+samples/*.upload.json

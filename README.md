@@ -1,29 +1,26 @@
-# system-design-m25 — Lab 1 complete
+# system-design-m25 — Lab 2 start
 
-Finished work for **Module 25, Lab 1: Full YouTube Design Doc**: a complete RESHADED design document
-for MiniTube, a YouTube-like video service, plus the two scripts used in the lab.
-
-Later labs start from this branch:
+Starting point for **Module 25, Lab 2: Chunked Upload Prototype**: Lab 1's design files plus a working
+upload service (MinIO + RabbitMQ). The uploader does **not** resume yet; adding that is part of the lab.
 
 ```bash
-git clone -b lab-01-complete --single-branch https://github.com/poridhioss/system-design-m25.git
+git clone -b lab-02-start --single-branch https://github.com/poridhioss/system-design-m25.git ~/code/minitube-upload
 ```
 
 ## What's inside
 
 ```text
-├── design/
-│   └── youtube-design.md   # reference design: all 8 RESHADED sections, 5 detailed-design areas
-└── scripts/
-    ├── botec.js            # back-of-the-envelope estimates from editable assumptions
-    └── check-design.js     # PASS/FAIL check that the design doc is complete
-```
-
-## Run it
-
-No Node.js needed on the machine, only Docker:
-
-```bash
-docker run --rm -v "$PWD":/app -w /app node:22-alpine node scripts/botec.js
-docker run --rm -v "$PWD":/app -w /app node:22-alpine node scripts/check-design.js
+├── Dockerfile               # node:22-alpine + ffmpeg
+├── docker-compose.yml       # api (port 8252) + minio + rabbitmq
+├── package.json
+├── src/
+│   ├── api.js               # upload sessions: start, receive chunks, report missing chunks, complete
+│   ├── storage.js           # MinIO through the S3 API, including multipart upload
+│   └── queue.js             # publishes transcode jobs to RabbitMQ
+├── scripts/
+│   ├── make-sample.sh       # makes a 90 s, ~90 MB test video with ffmpeg
+│   ├── upload.js            # uploads a file in 5 MiB chunks (CRASH_AFTER=N simulates a dropped connection)
+│   ├── verify.js            # compares the stored video with the local file (SHA-256)
+│   ├── botec.js, check-design.js   # from Lab 1
+└── design/youtube-design.md # from Lab 1
 ```
