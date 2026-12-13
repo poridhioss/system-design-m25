@@ -11,12 +11,24 @@ async function fingerprint(stream) {
   return hash.digest("hex");
 }
 
+// Right after an upload completes, the joined video can take a moment to appear. Try for up to 5 s.
+async function openStored(key) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await storage.getStream(key);
+    } catch (err) {
+      if (err.name !== "NoSuchKey" || attempt === 5) throw err;
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+  }
+}
+
 async function main() {
   const [videoId, file] = process.argv.slice(2);
   if (!videoId || !file) throw new Error("usage: node scripts/verify.js <videoId> <file>");
 
   const local = await fingerprint(fs.createReadStream(file));
-  const stored = await fingerprint(await storage.getStream(`originals/${videoId}.mp4`));
+  const stored = await fingerprint(await openStored(`originals/${videoId}.mp4`));
 
   console.log(`local file:   ${local}`);
   console.log(`stored video: ${stored}`);
