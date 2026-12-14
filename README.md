@@ -1,26 +1,24 @@
-# system-design-m25 — Lab 2 complete
+# system-design-m25 — Lab 3 start
 
-Finished code for **Module 25, Lab 2: Chunked Upload Prototype**: the upload service (MinIO + RabbitMQ)
-and an uploader that resumes interrupted uploads from the last completed chunk.
+Starting point for **Module 25, Lab 3: Async Transcoding Worker**: Lab 2's upload service plus a worker that
+turns each uploaded video into 360p and 720p HLS segments with ffmpeg. The worker acknowledges jobs **too early**;
+finding and fixing that is part of the lab.
 
 ```bash
-git clone -b lab-02-complete --single-branch https://github.com/poridhioss/system-design-m25.git
+git clone -b lab-03-start --single-branch https://github.com/poridhioss/system-design-m25.git ~/code/minitube-transcode
 ```
 
 ## What's inside
 
 ```text
-├── Dockerfile               # node:22-alpine + ffmpeg
-├── docker-compose.yml       # api (port 8252) + minio + rabbitmq
-├── package.json
+├── docker-compose.yml       # api (port 8253) + worker + minio + rabbitmq
 ├── src/
-│   ├── api.js               # upload sessions: start, receive chunks, report missing chunks, complete
-│   ├── storage.js           # MinIO through the S3 API, including multipart upload
-│   └── queue.js             # publishes transcode jobs to RabbitMQ
+│   ├── worker.js            # takes transcode jobs, runs ffmpeg, uploads segments, marks the video ready
+│   ├── transcode.js         # the ffmpeg commands: 360p and 720p HLS renditions + master playlist
+│   ├── api.js, storage.js, queue.js   # from Lab 2 (storage.js gains download/upload/list helpers)
 ├── scripts/
-│   ├── make-sample.sh       # makes a 90 s, ~90 MB test video with ffmpeg
-│   ├── upload.js            # uploads in 5 MiB chunks and resumes (CRASH_AFTER=N simulates a dropped connection)
-│   ├── verify.js            # compares the stored video with the local file (SHA-256)
-│   ├── botec.js, check-design.js   # from Lab 1
+│   ├── files.js             # lists a video's stored files and prints its master playlist
+│   ├── race.js              # uploads N videos and times how long the worker(s) take
+│   ├── upload.js, verify.js, make-sample.sh   # from Lab 2
 └── design/youtube-design.md # from Lab 1
 ```

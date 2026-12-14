@@ -1,4 +1,4 @@
-// src/queue.js: puts transcode jobs into RabbitMQ
+// src/queue.js: the RabbitMQ connection. The api puts transcode jobs in; the worker takes them out.
 const amqp = require("amqplib");
 
 const URL = process.env.RABBITMQ_URL || "amqp://minitube:minitube@localhost:5672";

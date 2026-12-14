@@ -9,7 +9,10 @@ const {
   CreateMultipartUploadCommand,
   UploadPartCommand,
   CompleteMultipartUploadCommand,
+  ListObjectsV2Command,
 } = require("@aws-sdk/client-s3");
+const fs = require("fs");
+const { pipeline } = require("stream/promises");
 
 const BUCKET = process.env.BUCKET || "minitube";
 
@@ -70,6 +73,35 @@ async function sizeOf(key) {
   return res.ContentLength;
 }
 
+// Download an object into a local file (the worker needs the original on disk for ffmpeg).
+async function downloadToFile(key, filePath) {
+  await pipeline(await getStream(key), fs.createWriteStream(filePath));
+}
+
+// Upload a local file (a segment or a playlist).
+async function putFile(key, filePath, contentType) {
+  await s3.send(new PutObjectCommand({
+    Bucket: BUCKET, Key: key, Body: fs.readFileSync(filePath), ContentType: contentType,
+  }));
+}
+
+// All objects whose key starts with `prefix`, with their sizes.
+async function list(prefix) {
+  const objects = [];
+  let token;
+  do {
+    const res = await s3.send(new ListObjectsV2Command({ Bucket: BUCKET, Prefix: prefix, ContinuationToken: token }));
+    for (const o of res.Contents || []) objects.push({ key: o.Key, size: o.Size });
+    token = res.NextContinuationToken;
+  } while (token);
+  return objects;
+}
+
+async function getText(key) {
+  const res = await s3.send(new GetObjectCommand({ Bucket: BUCKET, Key: key }));
+  return res.Body.transformToString();
+}
+
 // ---- Multipart upload: send a big object in parts, then join them --------------------
 
 async function startMultipart(key, contentType) {
@@ -94,4 +126,5 @@ async function completeMultipart(key, multipartId, parts) {
 module.exports = {
   BUCKET, ensureBucket, putJson, getJson, getStream, sizeOf,
   startMultipart, uploadPart, completeMultipart,
+  downloadToFile, putFile, list, getText,
 };
