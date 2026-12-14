@@ -1,11 +1,11 @@
-# system-design-m25 — Lab 3 start
+# system-design-m25 — Lab 3 complete
 
-Starting point for **Module 25, Lab 3: Async Transcoding Worker**: Lab 2's upload service plus a worker that
-turns each uploaded video into 360p and 720p HLS segments with ffmpeg. The worker acknowledges jobs **too early**;
-finding and fixing that is part of the lab.
+Finished code for **Module 25, Lab 3: Async Transcoding Worker**: Lab 2's upload service plus a worker that
+turns each uploaded video into 360p and 720p HLS segments with ffmpeg. The worker acknowledges a job only after
+its files are saved, so a crashed worker's job is redelivered instead of lost.
 
 ```bash
-git clone -b lab-03-start --single-branch https://github.com/poridhioss/system-design-m25.git ~/code/minitube-transcode
+git clone -b lab-03-complete --single-branch https://github.com/poridhioss/system-design-m25.git
 ```
 
 ## What's inside

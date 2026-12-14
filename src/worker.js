@@ -74,13 +74,13 @@ async function main() {
     const again = message.fields.redelivered ? " (redelivered: an earlier worker didn't finish it)" : "";
     console.log(`[worker] took job ${job.videoId}${again}`);
 
-    channel.ack(message); // tell RabbitMQ we've got the job, so it's removed from the queue
     try {
       await transcodeVideo(job);
     } catch (err) {
       console.error(`[worker] ${job.videoId} failed: ${err.message}`);
       await setStatus(job.videoId, { status: "failed", error: err.message }).catch(() => {});
     }
+    channel.ack(message); // only now: the files are saved (or the job failed for good), so remove it from the queue
   });
 }
 
