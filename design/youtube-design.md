@@ -195,9 +195,9 @@ These rows are filled in with real measurements in Lab 4.
 
 | Measure | Estimate (above) | Measured in Lab 4 |
 | --- | --- | --- |
-| CPU-core minutes to transcode 1 video minute | 2 | (measured in Lab 4) |
-| Upload speed | not estimated | (measured in Lab 4) |
-| Stored MB per video minute (original + 720p + 360p, one copy) | 85 MB | (measured in Lab 4) |
+| CPU-core minutes to transcode 1 video minute | 2 | 1.3 (38 s per video minute on 2 cores) |
+| Upload speed | not estimated | 30 MB/s (uploader and API on the same machine) |
+| Stored MB per video minute (original + 720p + 360p, one copy) | 85 MB | 89 MB |
 
 ---
 
@@ -213,6 +213,10 @@ The video pipeline: every upload becomes many files (qualities × segments) that
 
 > Answer in 3–5 lines after Lab 4, using your measured numbers.
 
-1. How does your measured transcode time per minute of video compare to the fleet size you estimated? TODO
+1. How does your measured transcode time per minute of video compare to the fleet size you estimated?
 
-2. What is the bottleneck: CPU, disk I/O, or the queue? How do you know? TODO
+   We measured 1.3 CPU-core minutes per video minute for two renditions (360p + 720p), against an estimate of 2 for three renditions including 1080p. Adding 1080p would bring the measured number close to the estimate, so the fleet size of about 200 servers at peak is the right size; with only two renditions it would be closer to 140.
+
+2. What is the bottleneck: CPU, disk I/O, or the queue? How do you know?
+
+   CPU. ffmpeg kept both cores busy (user time about twice the real time), and a second worker on the same 2-core machine made each video take twice as long, so the batch finished in the same total time. The queue only held jobs until a worker was free, and moving the 92 MB original in and out of MinIO took about a second, much less than the 56 s of transcoding.

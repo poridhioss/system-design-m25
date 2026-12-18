@@ -1,12 +1,12 @@
-# system-design-m25 — Lab 4 start
+# system-design-m25 — Lab 4 complete
 
-Starting point for **Module 25, Lab 4: Integration: YouTube Vertical Slice**: the full MiniTube pipeline
+Finished code for **Module 25, Lab 4: Integration: YouTube Vertical Slice**: the full MiniTube pipeline
 (chunked upload → RabbitMQ → ffmpeg worker → MinIO) plus the watch path: a player page with hls.js and an
-`/hls` route that serves playlists and segments. Filling the design doc's measured numbers and reflection
-is part of the lab.
+`/hls` route that serves playlists and segments. The design doc has measured numbers and a reflection.
+
 
 ```bash
-git clone -b lab-04-start --single-branch https://github.com/poridhioss/system-design-m25.git ~/code/minitube-slice
+git clone -b lab-04-complete --single-branch https://github.com/poridhioss/system-design-m25.git
 ```
 
 ## What's inside
@@ -21,5 +21,5 @@ git clone -b lab-04-start --single-branch https://github.com/poridhioss/system-d
 ├── scripts/
 │   ├── check-slice.js       # PASS/FAIL for the whole slice + measured numbers (--doc: only the design doc)
 │   ├── upload.js, make-sample.sh, verify.js, files.js, race.js, botec.js, check-design.js
-└── design/youtube-design.md # the Lab 1 design, with a Reflection section to fill in
+└── design/youtube-design.md # the full design: measured numbers in the Evaluation, and the reflection
 ```
