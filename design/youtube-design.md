@@ -206,3 +206,13 @@ These rows are filled in with real measurements in Lab 4.
 > What is the one part that makes this system different from an ordinary web app? Why is it hard?
 
 The video pipeline: every upload becomes many files (qualities × segments) that must be produced in the background and then served at enormous bandwidth. It's hard because it combines very slow, CPU-heavy work (transcoding) with very fast, very high-volume reads (segment delivery), and each side needs its own scaling: a worker pool behind a queue for one, a CDN for the other.
+
+---
+
+## Reflection
+
+> Answer in 3–5 lines after Lab 4, using your measured numbers.
+
+1. How does your measured transcode time per minute of video compare to the fleet size you estimated? TODO
+
+2. What is the bottleneck: CPU, disk I/O, or the queue? How do you know? TODO

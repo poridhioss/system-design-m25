@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- public/watch.html: the MiniTube player. Loads /hls/<id>/master.m3u8 and shows which quality is playing. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MiniTube player</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 24px auto; padding: 0 16px; background: #f6f7f9; color: #1d2330; }
+    video { width: 100%; background: #000; border-radius: 8px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
+    .pill { background: #fff; border: 1px solid #d5d9e0; border-radius: 6px; padding: 6px 10px; }
+    .pill b { font-size: 1.1em; }
+    button { border: 1px solid #9aa4b5; background: #fff; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+    button.on { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    #log { background: #fff; border: 1px solid #d5d9e0; border-radius: 6px; padding: 8px 12px; height: 160px; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>MiniTube</h1>
+  <p><a href="/">&larr; all videos</a> · video <code id="videoId"></code></p>
+
+  <video id="video" controls muted playsinline></video>
+
+  <div class="bar">
+    <span class="pill">Playing: <b id="playing">-</b></span>
+    <span class="pill">Bandwidth estimate: <b id="bandwidth">-</b></span>
+    <span>Quality:</span>
+    <button data-level="-1" class="on">Auto</button>
+    <button data-level="0">360p</button>
+    <button data-level="1">720p</button>
+  </div>
+
+  <div id="log"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.7.4/hls.min.js"></script>
+  <script>
+    const videoId = location.pathname.split("/").pop();
+    const source = `/hls/${videoId}/master.m3u8`;
+    const video = document.getElementById("video");
+    document.getElementById("videoId").textContent = videoId;
+
+    function log(text) {
+      const line = document.createElement("div");
+      line.textContent = `${new Date().toLocaleTimeString()}  ${text}`;
+      const box = document.getElementById("log");
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    if (window.Hls && Hls.isSupported()) {
+      // Chrome, Firefox, Edge: hls.js downloads the playlists and segments and feeds them to the video element.
+      const hls = new Hls();
+      hls.loadSource(source);
+      hls.attachMedia(video);
+
+      hls.on(Hls.Events.MANIFEST_PARSED, (event, data) => {
+        log(`master playlist loaded: ${data.levels.map((l) => `${l.height}p`).join(", ")}`);
+        video.play().catch(() => log("press play to start"));
+      });
+
+      // Every time the player moves to another quality.
+      hls.on(Hls.Events.LEVEL_SWITCHED, (event, data) => {
+        const level = hls.levels[data.level];
+        document.getElementById("playing").textContent = `${level.height}p`;
+        log(`now playing ${level.height}p (${Math.round(level.bitrate / 1000)} kbit/s)`);
+      });
+
+      hls.on(Hls.Events.FRAG_LOADED, (event, data) => {
+        const level = hls.levels[data.frag.level];
+        log(`segment ${data.frag.sn} loaded from ${level.height}p`);
+      });
+
+      hls.on(Hls.Events.ERROR, (event, data) => {
+        if (data.fatal) log(`error: ${data.details}`);
+      });
+
+      // The player's guess of how fast the connection is. It picks a quality from this.
+      setInterval(() => {
+        const mbps = hls.bandwidthEstimate / 1e6;
+        document.getElementById("bandwidth").textContent = `${mbps.toFixed(1)} Mbit/s`;
+      }, 1000);
+
+      // Quality buttons: -1 lets the player choose (adaptive bitrate); 0 and 1 force a rendition.
+      document.querySelectorAll("button[data-level]").forEach((button) => {
+        button.addEventListener("click", () => {
+          hls.currentLevel = Number(button.dataset.level);
+          document.querySelectorAll("button[data-level]").forEach((b) => b.classList.toggle("on", b === button));
+          log(button.dataset.level === "-1" ? "quality: automatic" : `quality forced to ${button.textContent}`);
+        });
+      });
+    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      // Safari plays HLS by itself, and chooses the quality on its own.
+      video.src = source;
+      log("Safari: playing HLS natively (quality details not shown)");
+    } else {
+      log("This browser can't play HLS.");
+    }
+  </script>
+</body>
+</html>

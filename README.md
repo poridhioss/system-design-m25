@@ -1,24 +1,25 @@
-# system-design-m25 — Lab 3 complete
+# system-design-m25 — Lab 4 start
 
-Finished code for **Module 25, Lab 3: Async Transcoding Worker**: Lab 2's upload service plus a worker that
-turns each uploaded video into 360p and 720p HLS segments with ffmpeg. The worker acknowledges a job only after
-its files are saved, so a crashed worker's job is redelivered instead of lost.
+Starting point for **Module 25, Lab 4: Integration: YouTube Vertical Slice**: the full MiniTube pipeline
+(chunked upload → RabbitMQ → ffmpeg worker → MinIO) plus the watch path: a player page with hls.js and an
+`/hls` route that serves playlists and segments. Filling the design doc's measured numbers and reflection
+is part of the lab.
 
 ```bash
-git clone -b lab-03-complete --single-branch https://github.com/poridhioss/system-design-m25.git
+git clone -b lab-04-start --single-branch https://github.com/poridhioss/system-design-m25.git ~/code/minitube-slice
 ```
 
 ## What's inside
 
 ```text
-├── docker-compose.yml       # api (port 8253) + worker + minio + rabbitmq
+├── docker-compose.yml       # api (port 8254) + worker + minio + rabbitmq
+├── public/watch.html        # the player: hls.js, current quality, bandwidth estimate, quality buttons
 ├── src/
-│   ├── worker.js            # takes transcode jobs, runs ffmpeg, uploads segments, marks the video ready
-│   ├── transcode.js         # the ffmpeg commands: 360p and 720p HLS renditions + master playlist
-│   ├── api.js, storage.js, queue.js   # from Lab 2 (storage.js gains download/upload/list helpers)
+│   ├── api.js               # uploads (Lab 2) + home page, /watch/:id and /hls/:id/... (Lab 4)
+│   ├── worker.js, transcode.js   # from Lab 3 (acks after the work)
+│   ├── storage.js, queue.js
 ├── scripts/
-│   ├── files.js             # lists a video's stored files and prints its master playlist
-│   ├── race.js              # uploads N videos and times how long the worker(s) take
-│   ├── upload.js, verify.js, make-sample.sh   # from Lab 2
-└── design/youtube-design.md # from Lab 1
+│   ├── check-slice.js       # PASS/FAIL for the whole slice + measured numbers (--doc: only the design doc)
+│   ├── upload.js, make-sample.sh, verify.js, files.js, race.js, botec.js, check-design.js
+└── design/youtube-design.md # the Lab 1 design, with a Reflection section to fill in
 ```
