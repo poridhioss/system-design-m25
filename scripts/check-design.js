@@ -51,10 +51,10 @@ check("at least 3 functional and 3 non-functional requirements", functional >= 3
 // 3. Estimation uses the calculator output
 check("the estimation includes the botec.js output", /views per second/.test(section("Estimation")));
 
-// 4. The diagram shows both paths
-const mermaid = (doc.match(/```mermaid([\s\S]*?)```/) || ["", ""])[1].replace(/%%.*$/gm, "");
-check("the diagram shows the upload path and the watch path (with a CDN)",
-  /upload/i.test(mermaid) && /cdn/i.test(mermaid) && /viewer|player/i.test(mermaid));
+// 4. The high-level design includes the watch path
+const highLevel = ownText(section("High-level design"));
+check("the high-level design includes the watch path (player, metadata service, CDN)",
+  /cdn/i.test(highLevel) && /viewer|player/i.test(highLevel) && /metadata service/i.test(highLevel));
 
 // 5. The five detailed-design areas
 const areas = ["Chunked upload", "Transcoding pipeline", "Delivery", "Metadata", "Recommendations"];
