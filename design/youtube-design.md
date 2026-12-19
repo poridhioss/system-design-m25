@@ -103,21 +103,17 @@ videos/<video_id>/720p/...               the same for 720p
 
 ## H: High-level design
 
-> The upload path is drawn for you. Add the **watch path**: a viewer, a CDN in front of object storage, and the metadata service.
+> The main parts and how they connect. The upload path is filled in for you; add the **watch path**: the viewer's player, the metadata service, and the CDN in front of object storage. The architecture diagram at the top of the lab shows all of them.
 
-```mermaid
-flowchart LR
-    U["Uploader"] -->|"chunks"| UP["Upload service"]
-    UP -->|"original"| OS[("Object storage")]
-    UP -->|"transcode job"| Q["Queue"]
-    Q --> W["Transcoding workers"]
-    W -->|"360p / 720p segments"| OS
-    W -->|"status: ready"| M[("Metadata DB")]
-    V["Viewer (player)"] -->|"title, status"| MS["Metadata service"]
-    MS --> M
-    V -->|"playlists + segments"| CDN["CDN"]
-    CDN -->|"cache miss"| OS
-```
+| Part | What it does | Talks to |
+| --- | --- | --- |
+| Uploader | Sends the video in chunks | Upload service |
+| Upload service | Stores the original, queues a transcode job | Object storage, Queue |
+| Queue | Holds transcode jobs until a worker is free | Transcoding workers |
+| Transcoding workers | Make the 360p / 720p segments and playlists, set the status to ready | Object storage, Metadata DB |
+| Viewer (player) | Loads the playlists and segments, adapts the quality to the connection | Metadata service, CDN |
+| Metadata service | Answers with a video's title, status and playlist link | Metadata DB |
+| CDN | Keeps copies of segments close to viewers | Object storage (on a cache miss) |
 
 ---
 
